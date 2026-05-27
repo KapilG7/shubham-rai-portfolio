@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shubham Rai — Visual Storyteller, Cinematographer, Creative Director</title>
+<meta name="description" content="Brand campaigns, cinematic reels, product films and editorial photography by Shubham Rai. Booking 2026 — selectively." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -10% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+function Cell({ tag, title, time, fmt, dir, variant = "", rec = false, big = false }) {
+  return (
+    <div className={"cell " + variant}>
+      <div className="cell-tag">{tag}</div>
+      {rec && <div className="cell-rec">REC</div>}
+      {title && <div className="cell-title" style={big ? { fontSize: "clamp(40px,7vw,120px)" } : null}>{title}</div>}
+      <div className="cell-meta">
+        <div className="l">
+          {time && <span>{time}</span>}
+          {fmt && <span>{fmt}</span>}
+        </div>
+        <div className="r">
+          {dir && <span>{dir}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Nav() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const on = () => setCompact(window.scrollY > 60);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <nav className={"nav" + (compact ? " compact" : "")}>
+      <a href="#top" className="brand">
+        <span className="mark">SR</span>
+        <span>Shubham Rai</span>
+      </a>
+      <div className="links">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#brands">Clients</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div className="meta">IND · 2026 ©</div>
+    </nav>
+  );
+}
+
+function Hero() {
+  const [headIn, setHeadIn] = useState(false);
+  const [active, setActive] = useState(0);
+  const mosaicRef = useRef(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setHeadIn(true), 200);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const i = setInterval(() => setActive((a) => (a + 1) % 3), 3800);
+    return () => clearInterval(i);
+  }, []);
+
+  useEffect(() => {
+    const on = () => {
+      if (!mosaicRef.current) return;
+      const y = window.scrollY;
+      mosaicRef.current.style.transform = `translateY(${y * 0.25}px) scale(${1 + y * 0.0002})`;
+      mosaicRef.current.style.opacity = Math.max(0, 1 - y / 700);
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  const sets = [
+    [
+      { tag: "REEL_07", time: "0:42", fmt: "9:16", dir: "DIR. RAI", v: "steel", rec: true, title: "MONOCHROME" },
+      { tag: "STILL_22", time: "F2.8", fmt: "35mm", dir: "S.RAI", v: "deep", title: "ATELIER" },
+      { tag: "FILM_03", time: "1:18", fmt: "2.39:1", dir: "DIR. RAI", v: "warm", title: "DUSK" },
+      { tag: "CAMP_11", time: "0:30", fmt: "16:9", dir: "S.RAI", v: "steel", rec: true, title: "VELOCITY" },
+      { tag: "EDIT_05", time: "0:58", fmt: "9:16", dir: "DIR. RAI", v: "deep", title: "HOURS" },
+      { tag: "FRAME_19", time: "F4.0", fmt: "65mm", dir: "S.RAI", v: "warm", title: "CHROMA" },
+    ],
+    [
+      { tag: "REEL_12", time: "1:04", fmt: "9:16", dir: "DIR. RAI", v: "deep", rec: true, title: "AFTERMATH" },
+      { tag: "STILL_31", time: "F1.8", fmt: "85mm", dir: "S.RAI", v: "warm", title: "GLASS" },
+      { tag: "FILM_08", time: "2:11", fmt: "2.39:1", dir: "DIR. RAI", v: "steel", title: "INTERIOR" },
+      { tag: "BRAND_04", time: "0:24", fmt: "1:1", dir: "S.RAI", v: "warm", title: "RITUAL" },
+      { tag: "EDIT_09", time: "0:36", fmt: "9:16", dir: "DIR. RAI", v: "steel", rec: true, title: "MOTION" },
+      { tag: "FRAME_27", time: "F2.0", fmt: "50mm", dir: "S.RAI", v: "deep", title: "SHADOW" },
+    ],
+    [
+      { tag: "REEL_18", time: "0:48", fmt: "9:16", dir: "DIR. RAI", v: "warm", title: "NOCTURNE" },
+      { tag: "STILL_44", time: "F2.8", fmt: "35mm", dir: "S.RAI", v: "steel", rec: true, title: "TEXTURE" },
+      { tag: "FILM_14", time: "1:32", fmt: "2.39:1", dir: "DIR. RAI", v: "deep", title: "FIELD" },
+      { tag: "CAMP_22", time: "0:30", fmt: "16:9", dir: "S.RAI", v: "warm", title: "ICON" },
+      { tag: "EDIT_15", time: "0:52", fmt: "9:16", dir: "DIR. RAI", v: "steel", title: "PULSE" },
+      { tag: "FRAME_38", time: "F4.0", fmt: "65mm", dir: "S.RAI", v: "warm", rec: true, title: "GRAIN" },
+    ],
+  ];
+
+  const tiles = sets[active];
+
+  return (
+    <section className="hero" id="top">
+      <div className="hero-mosaic" ref={mosaicRef}>
+        {tiles.map((t, i) => (
+          <div className={"hero-tile t" + (i + 1)} key={active + "_" + i}>
+            <Cell tag={t.tag} time={t.time} fmt={t.fmt} dir={t.dir} variant={t.v} rec={t.rec} title={t.title} />
+          </div>
+        ))}
+      </div>
+
+      <h1 className={"hero-headline" + (headIn ? " in" : "")}>
+        <span className="l">Frames that make</span>
+        <span className="l">brands feel <em>alive.</em></span>
+        <span className="l" style={{ fontSize: "0.32em", color: "var(--ink-1)", marginTop: "0.6em", letterSpacing: "0.04em" }}>
+          Shubham Rai — Visual storyteller. Cinematographer. Creative director.
+        </span>
+      </h1>
+
+      <div className="hero-meta">
+        <div><span className="k">Based</span><span className="v">Mumbai → Worldwide</span></div>
+        <div><span className="k">Specialty</span><span className="v">Cinematic Reels · Brand Campaigns</span></div>
+        <div><span className="k">Status</span><span className="v">Booking Q2 — Q3 2026</span></div>
+      </div>
+
+      <div className="hero-scroll-cue">SCROLL</div>
+    </section>
+  );
+}
+
+function Marquee() {
+  const items = [
+    "BRAND PHOTOGRAPHY", "CINEMATIC REELS", "COMMERCIAL VIDEOGRAPHY",
+    "PRODUCT FILMS", "LIFESTYLE CONTENT", "CREATIVE DIRECTION",
+    "SOCIAL MEDIA VISUALS", "EDITORIAL CAMPAIGNS"
+  ];
+  return (
+    <div className="marquee">
+      <div className="marquee-track">
+        <span>{items.map((x, i) => <span key={"a"+i}>{x}</span>)}</span>
+        <span>{items.map((x, i) => <span key={"b"+i}>{x}</span>)}</span>
+      </div>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <section className="section" id="about">
+      <div className="eyebrow reveal">01 · About</div>
+      <div className="about-grid" style={{ marginTop: "48px" }}>
+        <div className="about-portrait reveal">
+          <Cell tag="PORTRAIT" time="F1.4" fmt="85mm" dir="SELF" variant="warm" title="SHUBHAM" />
+        </div>
+        <div className="about-body">
+          <h2 className="h1 reveal">
+            I make brands feel <em style={{ fontStyle: "normal", color: "var(--accent)" }}>cinematic</em>.
+          </h2>
+          <p className="lede reveal d1">
+            For eight years I've been pointing cameras at the things people love — products, places, faces, light at the edge of day. The work lives at the intersection of fashion-film tempo and brand-film clarity.
+          </p>
+          <p className="lede reveal d2">
+            Every frame is a decision. Every cut, a sentence. I direct, shoot, and edit — small crews, tight loops, work that travels.
+          </p>
+          <div className="stats reveal d3">
+            <div><div className="k">Years</div><div className="v">08</div></div>
+            <div><div className="k">Brands</div><div className="v">64+</div></div>
+            <div><div className="k">Cities</div><div className="v">21</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const WORK = [
+  { title: "Carbon Atelier — SS26", cat: "Brand Campaigns", tag: "CAMP_31", time: "1:24", fmt: "2.39:1", dir: "DIR. RAI", v: "steel", size: "w-wide" },
+  { title: "Hours of Glass",         cat: "Cinematic Videos", tag: "FILM_22", time: "2:08", fmt: "16:9", dir: "DIR. RAI", v: "deep", size: "w-tall" },
+  { title: "Velocity / Tokyo",       cat: "Reels", tag: "REEL_14", time: "0:48", fmt: "9:16", dir: "DIR. RAI", v: "warm", size: "w-port" },
+  { title: "Heirloom — Lookbook",    cat: "Photography", tag: "STILL_07", time: "F2.0", fmt: "65mm", dir: "S.RAI", v: "warm", size: "w-sq" },
+  { title: "Field Notes No. 4",      cat: "Cinematic Videos", tag: "FILM_09", time: "3:12", fmt: "2.39:1", dir: "DIR. RAI", v: "steel", size: "w-lg" },
+  { title: "Glassware — Studio",     cat: "Photography", tag: "STILL_18", time: "F11", fmt: "100mm", dir: "S.RAI", v: "deep", size: "w-lg" },
+  { title: "Nocturne — Reel",        cat: "Reels", tag: "REEL_24", time: "0:36", fmt: "9:16", dir: "DIR. RAI", v: "deep", size: "w-port" },
+  { title: "Chroma House Pop-up",    cat: "Brand Campaigns", tag: "CAMP_19", time: "0:30", fmt: "16:9", dir: "DIR. RAI", v: "warm", size: "w-tall" },
+  { title: "Mineral — Wide",         cat: "Photography", tag: "STILL_29", time: "F8", fmt: "24mm", dir: "S.RAI", v: "steel", size: "w-full" },
+];
+
+const CATS = ["All", "Photography", "Reels", "Brand Campaigns", "Cinematic Videos"];
+
+function Work() {
+  const [filter, setFilter] = useState("All");
+  const items = useMemo(() => filter === "All" ? WORK : WORK.filter(w => w.cat === filter), [filter]);
+
+  return (
+    <section className="section" id="work">
+      <div className="work-head">
+        <div>
+          <div className="eyebrow reveal">02 · Selected Work</div>
+          <h2 className="h1 reveal d1" style={{ marginTop: "16px", maxWidth: "16ch" }}>
+            A reel of the last twelve months.
+          </h2>
+        </div>
+        <div className="filters reveal d2">
+          {CATS.map((c) => (
+            <button key={c} className={c === filter ? "active" : ""} onClick={() => setFilter(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="work-grid">
+        {items.map((w) => (
+          <div className={"work-item " + w.size + " reveal"} key={w.title}>
+            <Cell tag={w.tag} time={w.time} fmt={w.fmt} dir={w.dir} variant={w.v} title={w.title.split(" — ")[0].split(" / ")[0]} />
+            <div className="work-overlay">
+              <div className="work-cat">{w.cat}</div>
+              <div className="work-title">{w.title}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FRAMES = [
+  { title: "Light first.", body: "Every shoot begins by reading the room — sun angle, fall-off, fill. Light dictates story.", tag: "FRAME_01", v: "warm" },
+  { title: "Then composition.", body: "Frames are built in thirds, halves, and the negative space between. The crop is the first edit.", tag: "FRAME_02", v: "steel" },
+  { title: "Motion is rhythm.", body: "A push, a hold, a release. Cadence makes a 30-second cut feel like a film.", tag: "FRAME_03", v: "deep" },
+  { title: "Then the grade.", body: "Color is the last sentence. Warmth, lift, contrast — emotional temperature, applied carefully.", tag: "FRAME_04", v: "warm" },
+];
+
+function ScrollExp() {
+  const trackRef = useRef(null);
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const on = () => {
+      if (!trackRef.current) return;
+      const rect = trackRef.current.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      if (total <= 0) return;
+      const p = Math.min(1, Math.max(0, -rect.top / total));
+      const next = Math.min(FRAMES.length - 1, Math.floor(p * FRAMES.length));
+      setIdx(next);
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    on();
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  return (
+    <section className="scroll-exp" id="process">
+      <div className="scroll-exp-track" ref={trackRef}>
+        <div className="scroll-exp-sticky">
+          <div className="scroll-exp-bg">
+            {FRAMES.map((f, i) => (
+              <div key={i} className={"scroll-exp-frame" + (i === idx ? " active" : "")}>
+                <Cell tag={f.tag} time={"0:" + (12 + i*8)} fmt="2.39:1" dir="DIR. RAI" variant={f.v} />
+              </div>
+            ))}
+          </div>
+          <div className="scroll-exp-content">
+            <div className="eyebrow" style={{ justifyContent: "center", color: "rgba(255,255,255,0.6)", marginBottom: "32px" }}>
+              <span style={{ background: "rgba(255,255,255,0.6)" }} />
+              The Process
+            </div>
+            <h2 className="h1" key={idx} style={{ animation: "fadeUp .8s ease both" }}>
+              {FRAMES[idx].title}
+            </h2>
+            <p className="lede" key={"b" + idx} style={{ margin: "32px auto 0", color: "rgba(255,255,255,0.75)", animation: "fadeUp 1s .1s ease both" }}>
+              {FRAMES[idx].body}
+            </p>
+          </div>
+          <div className="scroll-exp-progress">
+            {FRAMES.map((_, i) => <div key={i} className={"dot" + (i === idx ? " active" : "")} />)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const BRANDS = [
+  "Carbon Atelier", "Hours of Glass", "Mineral Skin", "Heirloom Mfg.",
+  "Chroma House", "Velocity Co.", "Field Notes", "North Studio",
+  "Solene Paris", "Atlas Goods", "Index 9", "Æther & Oak"
+];
+function Brands() {
+  return (
+    <section className="section-full" id="brands" style={{ maxWidth: "var(--maxw)", margin: "0 auto" }}>
+      <div className="eyebrow reveal">03 · Collaborations</div>
+      <h2 className="h1 reveal d1" style={{ marginTop: "16px", maxWidth: "22ch", marginBottom: "80px" }}>
+        Brands that wanted their stories shot, not staged.
+      </h2>
+      <div className="brand-wall reveal d2">
+        {BRANDS.map((b) => (
+          <div className="brand-cell" key={b}><span>{b}</span></div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const IG_ITEMS = [
+  { type: "reel", id: "Cx7VsEXyXSx", title: "Reel · 01", meta: "REEL / 9:16" },
+  { type: "reel", id: "DFfs9lZTHHs", title: "Reel · 02", meta: "REEL / 9:16" },
+  { type: "reel", id: "DOV2YTSChWz", title: "Reel · 03", meta: "REEL / 9:16" },
+  { type: "reel", id: "DPjLC1lCvp5", title: "Reel · 04", meta: "REEL / 9:16" },
+];
+const IG_POST = { type: "p", id: "DOV2jv7ATnz", title: "Editorial · Selected", meta: "STILL / FROM @ICLICKISHARE" };
+
+function IGEmbed({ type, id }) {
+  const src = `https://www.instagram.com/${type}/${id}/embed/`;
+  return (
+    <iframe
+      src={src}
+      className="ig-frame"
+      loading="lazy"
+      scrolling="no"
+      allow="encrypted-media"
+      allowtransparency="true"
+      frameBorder="0"
+    />
+  );
+}
+
+function Gallery() {
+  return (
+    <section className="section" id="gallery">
+      <div className="eyebrow reveal">04 · Gallery</div>
+      <div className="work-head" style={{ marginBottom: 64 }}>
+        <h2 className="h1 reveal d1" style={{ marginTop: 16, maxWidth: "18ch" }}>
+          Selected reels & editorial.
+        </h2>
+        <a
+          href="https://www.instagram.com/iclickishare/"
+          target="_blank"
+          rel="noreferrer"
+          className="cta reveal d2"
+          style={{ alignSelf: "flex-end" }}
+        >
+          @iclickishare
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 6 H10 M7 3 L10 6 L7 9" /></svg>
+        </a>
+      </div>
+
+      <div className="ig-grid">
+        {IG_ITEMS.map((it, i) => (
+          <a
+            key={it.id}
+            href={`https://www.instagram.com/${it.type}/${it.id}/`}
+            target="_blank"
+            rel="noreferrer"
+            className={"ig-card reveal d" + ((i % 4) + 1)}
+          >
+            <div className="ig-card-meta">
+              <span>{it.meta}</span>
+              <span>↗ OPEN</span>
+            </div>
+            <div className="ig-frame-wrap">
+              <IGEmbed type={it.type} id={it.id} />
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <a
+        href={`https://www.instagram.com/${IG_POST.type}/${IG_POST.id}/`}
+        target="_blank"
+        rel="noreferrer"
+        className="ig-card ig-card-wide reveal"
+      >
+        <div className="ig-card-meta">
+          <span>{IG_POST.meta}</span>
+          <span>↗ OPEN</span>
+        </div>
+        <div className="ig-frame-wrap ig-frame-wrap-wide">
+          <IGEmbed type={IG_POST.type} id={IG_POST.id} />
+        </div>
+      </a>
+    </section>
+  );
+}
+
+const TESTIMONIES = [
+  {
+    q: "Shubham reads a brand like a script. The campaign he delivered moved metric and mood — rare combination.",
+    name: "Aria Singh", role: "Founder, Carbon Atelier"
+  },
+  {
+    q: "He shoots like an editor and edits like a cinematographer. Every cut earned its place.",
+    name: "Daniel Reyes", role: "Creative Director, Chroma House"
+  },
+  {
+    q: "We hired a videographer and got a director. Our launch reel still gets DM'd back to us a year later.",
+    name: "Maya Iyer", role: "Brand Lead, Mineral Skin"
+  },
+];
+
+function Testimonials() {
+  return (
+    <section className="section" id="testimonials">
+      <div className="eyebrow reveal">05 · Said about the work</div>
+      <h2 className="h1 reveal d1" style={{ marginTop: "16px", maxWidth: "18ch" }}>
+        From the founders who hired the camera.
+      </h2>
+      <div className="testimonials">
+        {TESTIMONIES.map((t, i) => (
+          <div className={"t-card reveal d" + (i + 1)} key={i}>
+            <div className="quote">"{t.q}"</div>
+            <div className="author">
+              <span className="name">{t.name}</span>
+              {t.role}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const [sent, setSent] = useState(false);
+  return (
+    <section className="contact" id="contact">
+      <div className="contact-inner">
+        <div className="eyebrow reveal" style={{ justifyContent: "center" }}>06 · Let's work</div>
+        <h2 className="h0 reveal d1" style={{ marginTop: "32px" }}>
+          Let's create something <em style={{ fontStyle: "normal", color: "var(--accent)", fontWeight: 200 }}>cinematic.</em>
+        </h2>
+        <p className="lede reveal d2" style={{ margin: "0 auto" }}>
+          Available for brand campaigns, lookbooks, product films and creative direction. Selectively booking through Q3 2026.
+        </p>
+        <div className="ctas reveal d3">
+          <a className="cta primary" href="mailto:hello@shubhamrai.studio">
+            hello@shubhamrai.studio
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 6 H10 M7 3 L10 6 L7 9" /></svg>
+          </a>
+          <a className="cta" href="https://www.instagram.com/iclickishare/" target="_blank" rel="noreferrer">
+            @iclickishare
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="2" width="8" height="8" rx="2" /><circle cx="6" cy="6" r="1.6" /><circle cx="8.6" cy="3.4" r="0.5" fill="currentColor" /></svg>
+          </a>
+        </div>
+
+        {!sent ? (
+          <form className="form reveal d4" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+            <div className="field">
+              <label>Name</label>
+              <input required placeholder="Your name" />
+            </div>
+            <div className="field">
+              <label>Email</label>
+              <input type="email" required placeholder="you@brand.com" />
+            </div>
+            <div className="field full">
+              <label>Brief</label>
+              <textarea required placeholder="What are we making? Reel, campaign, lookbook, product film…" />
+            </div>
+            <button className="cta primary submit" type="submit">
+              Send the brief
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 6 H10 M7 3 L10 6 L7 9" /></svg>
+            </button>
+          </form>
+        ) : (
+          <div className="reveal in" style={{ marginTop: "64px", padding: "40px", border: "1px solid var(--line)", maxWidth: "640px", marginLeft: "auto", marginRight: "auto", textAlign: "center" }}>
+            <div className="eyebrow" style={{ justifyContent: "center" }}>Brief received</div>
+            <p className="lede" style={{ marginTop: "16px", marginLeft: "auto", marginRight: "auto" }}>
+              Thanks — I'll write back within 48 hours. In the meantime, you can find me on Instagram.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="foot">
+        <div>© 2026 Shubham Rai Studio · All frames reserved</div>
+        <div style={{ display: "flex", gap: "24px" }}>
+          <a href="#">Instagram</a>
+          <a href="#">Vimeo</a>
+          <a href="#">Behance</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  useReveal();
+  return (
+    <>
+      <div className="grain" />
+      <Nav />
+      <Hero />
+      <Marquee />
+      <About />
+      <Work />
+      <ScrollExp />
+      <Brands />
+      <Gallery />
+      <Testimonials />
+      <Contact />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
